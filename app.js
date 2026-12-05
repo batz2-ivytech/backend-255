@@ -1,15 +1,40 @@
 const express = require('express')
+var cors = require('cors')
+
+const bodyParser = require('body-parser')
+const Song = require('./models/songs')
 const app = express()
+app.use(cors())
 
-app.listen(3000,function(){
-    console.log('Listening on port 3000')
-})
+app.use(bodyParser.json())
+const router = express.Router()
 
-app.get("/hello", function(req,res){
-    res.send("<h1>Hello Express</h1>")
-})
+router.get('/songs', async function(req, res) {
+    let query = {};
+    if (req.query.genre) {
+        query = { genre: req.query.genre };
+    }
 
-app.get("/goodbye", function(req,res){
-    res.send("<h1>Goodbye, Express!</h1>");
+    try {
+        const songs = await Song.find(query);
+        res.json(songs);
+    } catch (err) {
+        res.status(400).send(err);
+    }
 });
+
+router.post('/songs', async function(req, res) {
+    const song = new Song(req.body);
+    try {
+        const savedSong = await song.save();
+        res.json(savedSong);
+    } catch (err) {
+        res.status(400).send(err);
+    }
+});
+
+
+app.use("/api", router)
+app.listen(3000)
+
 
