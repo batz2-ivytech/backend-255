@@ -1,30 +1,40 @@
 const express = require('express')
 var cors = require('cors')
+
+const bodyParser = require('body-parser')
+const Song = require('./models/songs')
 const app = express()
 app.use(cors())
+
+app.use(bodyParser.json())
 const router = express.Router()
 
-
-
-router.get("/songs", function(req, res){
-    const songs = [
-        {
-        title: "We Found Love",
-        artist: "Rihanna",
-        popularity: 10,
-        releaseDate: new Date(2011, 9, 22),
-        genre: ["electro house"]
-    },
-    {
-        title: "Happy",
-        artist: "Pharrell Williams",
-        popularity: 10,
-        releaseDate: new Date(2013, 11, 21),
-        genre: ["soul", "new soul"]
+router.get('/songs', async function(req, res) {
+    let query = {};
+    if (req.query.genre) {
+        query = { genre: req.query.genre };
     }
-]
 
-    res.json(songs)
-})
+    try {
+        const songs = await Song.find(query);
+        res.json(songs);
+    } catch (err) {
+        res.status(400).send(err);
+    }
+});
+
+router.post('/songs', async function(req, res) {
+    const song = new Song(req.body);
+    try {
+        const savedSong = await song.save();
+        res.json(savedSong);
+    } catch (err) {
+        res.status(400).send(err);
+    }
+});
+
+
 app.use("/api", router)
 app.listen(3000)
+
+
